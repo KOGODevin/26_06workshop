@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영화제작워크숍2 중간고사 마스터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        /* 전체 화면 스크롤 방지 및 독립 뷰포트 설정 */
+        html, body { 
+            height: 100%; 
+            overflow: hidden; 
+            margin: 0;
+            font-family: 'Pretendard', -apple-system, sans-serif; 
+            background-color: #f8fafc; 
+            color: #0f172a; 
+            word-break: keep-all; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 탭 전환 애니메이션 */
+        .tab-content { 
+            animation: fadeIn 0.3s ease-out forwards; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 네비게이션 버튼 */
+        .nav-btn { transition: all 0.2s ease; border-left: 4px solid transparent; }
+        .nav-btn.active { background-color: #e0e7ff; color: #4f46e5; font-weight: 700; border-left-color: #4f46e5; }
+        .nav-btn:hover:not(.active) { background-color: #f1f5f9; }
+
+        .mobile-nav-btn { transition: all 0.2s ease; border-top: 3px solid transparent; color: #64748b;}
+        .mobile-nav-btn.active { color: #4f46e5; font-weight: 700; border-top-color: #4f46e5; background-color: #f8fafc;}
+
+        /* 객관식 옵션 스타일 */
+        .mcq-option { transition: all 0.2s ease; cursor: pointer; }
+        .mcq-option:hover:not(.disabled) { border-color: #818cf8; background-color: #eef2ff; }
+        .mcq-option.selected { border-color: #4f46e5; background-color: #e0e7ff; }
+        .mcq-option.correct { border-color: #10b981; background-color: #d1fae5; color: #065f46; }
+        .mcq-option.wrong { border-color: #ef4444; background-color: #fee2e2; color: #991b1b; }
+        .mcq-option.disabled { cursor: not-allowed; opacity: 0.8; }
+
+        /* 토스트 메시지 */
+        #toast-container { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .toast { padding: 12px 24px; border-radius: 8px; color: white; font-weight: 600; font-size: 0.95rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); animation: slideUp 0.3s forwards, fadeOut 0.3s forwards 2.5s; display: flex; align-items: center; gap: 8px; }
+        .toast.success { background-color: #10b981; } 
+        .toast.error { background-color: #ef4444; }
+        .toast.warning { background-color: #f59e0b; }
+        @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row">
+
+    <!-- 데스크탑 사이드바 -->
+    <aside class="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 h-full z-20 flex-shrink-0 shadow-sm">
+        <div class="px-6 py-7 border-b border-slate-100">
+            <h1 class="text-xl font-black text-slate-800 leading-tight">
+                <span class="text-indigo-600 block text-sm mb-1 font-bold">영화제작워크숍2</span>
+                중간고사 마스터
+            </h1>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-3 space-y-1">
+            <button onclick="navigate('home')" class="nav-btn active w-full flex items-center gap-3 px-6 py-3.5 text-slate-600 font-medium" data-target="home">
+                📋 출제 포인트 요약
+            </button>
+            <button onclick="navigate('mcq')" class="nav-btn w-full flex items-center gap-3 px-6 py-3.5 text-slate-600 font-medium" data-target="mcq">
+                🔄 객관식 훈련
+            </button>
+            <button onclick="navigate('short')" class="nav-btn w-full flex items-center gap-3 px-6 py-3.5 text-slate-600 font-medium" data-target="short">
+                ✍️ 단답형 훈련
+            </button>
+            <button onclick="navigate('essay')" class="nav-btn w-full flex items-center gap-3 px-6 py-3.5 text-slate-600 font-medium" data-target="essay">
+                📝 서술형 모의고사
+            </button>
+            <div class="my-4 border-t border-slate-100 mx-4"></div>
+            <button onclick="navigate('note')" class="nav-btn w-full flex items-center gap-3 px-6 py-3.5 text-slate-600 font-medium" data-target="note">
+                🚨 무한 복습 오답노트
+            </button>
+        </nav>
+    </aside>
+
+    <!-- 모바일 헤더 -->
+    <header class="md:hidden bg-white border-b border-slate-200 px-5 py-4 flex-shrink-0 z-20 flex justify-between items-center shadow-sm">
+        <h1 class="text-lg font-black text-slate-800">
+            <span class="text-indigo-600">영화제작워크숍2</span> 마스터
+        </h1>
+        <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded">중간고사</span>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 (독립된 뷰포트, 개별 스크롤) -->
+    <main class="flex-1 h-full overflow-hidden relative bg-slate-50 flex flex-col pb-safe">
+        
+        <!-- 1. HOME (요약본) -->
+        <section id="home" class="tab-content block w-full h-full overflow-y-auto p-4 md:p-8 pb-24 md:pb-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="mb-8">
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-900 mb-2">핵심 출제 포인트 요약</h2>
+                    <p class="text-slate-500 font-medium">교수님이 직접 짚어주신 4대 포인트와 수업 전체 이론을 망라했습니다.</p>
+                </div>
+
+                <!-- 빠른 시작 버튼들 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <button onclick="navigate('mcq')" class="bg-indigo-600 text-white font-bold py-4 rounded-xl hover:bg-indigo-700 transition shadow-md flex flex-col items-center justify-center gap-2">
+                        <span class="text-2xl">🔄</span>
+                        <span>역방향 객관식 시작</span>
+                    </button>
+                    <button onclick="navigate('short')" class="bg-emerald-600 text-white font-bold py-4 rounded-xl hover:bg-emerald-700 transition shadow-md flex flex-col items-center justify-center gap-2">
+                        <span class="text-2xl">✍️</span>
+                        <span>단답형 주관식 시작</span>
+                    </button>
+                    <button onclick="navigate('essay')" class="bg-slate-800 text-white font-bold py-4 rounded-xl hover:bg-slate-900 transition shadow-md flex flex-col items-center justify-center gap-2">
+                        <span class="text-2xl">📝</span>
+                        <span>서술형 모의고사 시작</span>
+                    </button>
+                </div>
+
+                <div class="bg-indigo-600 rounded-2xl p-6 text-white shadow-lg mb-8">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <span>🎯</span> 교수님 오피셜 100% 출제 확정 4가지
+                    </h3>
+                    <ul class="space-y-4 font-medium text-indigo-50">
+                        <li class="flex gap-3"><span class="text-indigo-300">1.</span> <div><strong class="text-white">미국의 특정 영화 조류:</strong> 정제되지 않은 너저분한 일상 대화, 버벅거림. 노아 바움백의 &lt;프란시스 하&gt;. <br><span class="text-yellow-300 font-bold bg-indigo-800/50 px-2 py-0.5 rounded mt-1 inline-block">답: 멈블코어 (Mumblecore)</span></div></li>
+                        <li class="flex gap-3"><span class="text-indigo-300">2.</span> <div><strong class="text-white">3막 구조의 원형 서적:</strong> 처음-중간-끝의 내러티브 원형을 최초로 제시한 고대 철학자의 책. <br><span class="text-yellow-300 font-bold bg-indigo-800/50 px-2 py-0.5 rounded mt-1 inline-block">답: 아리스토텔레스의 &lt;시학&gt;</span></div></li>
+                        <li class="flex gap-3"><span class="text-indigo-300">3.</span> <div><strong class="text-white">다큐/픽션의 경계:</strong> 극영화에 실제 사건 당사자(사기꾼, 테러제압 청년)를 캐스팅하여 리얼리티 극대화. <br><span class="text-yellow-300 font-bold bg-indigo-800/50 px-2 py-0.5 rounded mt-1 inline-block">답: &lt;클로즈업&gt; (압바스 키아로스타미), &lt;15시 17분 파리행 열차&gt;</span></div></li>
+                        <li class="flex gap-3"><span class="text-indigo-300">4.</span> <div><strong class="text-white">기획 문서 작성법:</strong> <br> - <strong>로그라인:</strong> 주인공 중심, 능동적 행동 동사, 1~3문장 요약.<br> - <strong>시놉시스:</strong> A4 반장~1장, 3막 구조, 주인공 변화, 현재형 시제.</div></li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-lg text-slate-800 mb-3 border-b pb-2">🎬 영화의 세계관</h4>
+                        <ul class="text-sm text-slate-600 space-y-3 font-medium">
+                            <li><strong>리얼한 세계:</strong> <br> - 앙드레 바쟁: "현실의 엄격한 모사가 아닌 존재론적 복제"<br> - 타르코프스키: "사실주의가 아니라 사실성"<br> - <strong>오토픽션:</strong> 작가=화자=주인공 일치. 과거 기록을 넘어 자아 창조.</li>
+                            <li><strong>구축한 세계:</strong> <br> - 노엘 버치: "편집과 프레임으로 창조된 추상적 구조"<br> - 히치콕: "인생의 단면이 아닌 케이크 한 조각"<br> - <strong>오즈 야스지로:</strong> 스튜디오 세트에서 추상적 리얼리티(일본성) 구축. 계단/출입 생략 등 인위적 양식화.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-lg text-slate-800 mb-3 border-b pb-2">🎥 대사와 공간 연출</h4>
+                        <ul class="text-sm text-slate-600 space-y-3 font-medium">
+                            <li><strong>대사의 3유형:</strong> <br> 1) 핵심 대사 (정보/정서 전달) <br> 2) 비정상적 양식적 대사 (홍상수 감독) <br> 3) 너저분한 대사 (멈블코어)</li>
+                            <li><strong>침묵하기 (제스처/미장센):</strong> <br> - &lt;세 번째 살인&gt;: 유리창 반사 겹침 (미장센)<br> - &lt;남쪽&gt;: 시계추/발소리 (사운드/단절)<br> - &lt;섹스 거짓말...&gt;: 아이스티 넘치기 (제스처/긴장)<br> - &lt;어바웃 엘리&gt;: 흩날리는 연 (몽타주/미스터리)</li>
+                            <li><strong>공간 연출:</strong> <br> - 미술 극대화: &lt;플레이타임&gt; (도시 전체를 세트로 건설)<br> - 로케이션 극대화: &lt;여름날&gt; (거제도 실제 공간의 시간 활용)<br> - 조화와 통제: &lt;버닝&gt; (배경 막음/열림으로 인물 정체성 통제)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. REVERSE MCQ -->
+        <section id="mcq" class="tab-content hidden w-full h-full p-4 md:p-8 pb-24 md:pb-8 flex-col">
+            <div class="max-w-4xl mx-auto w-full flex flex-col h-full">
+                <div class="mb-4 flex justify-between items-end flex-shrink-0">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-900">역방향 객관식 훈련</h2>
+                        <p class="text-sm text-slate-500 mt-1">개념 설명을 읽고 알맞은 용어(정답)를 찾으세요.</p>
+                    </div>
+                    <div class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded-lg text-sm" id="mcq-progress">1 / 12</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden min-h-[400px]">
+                    <div class="p-6 md:p-8 bg-slate-50 border-b border-slate-100 flex-shrink-0">
+                        <h3 class="text-lg md:text-xl font-bold text-slate-800 leading-relaxed" id="mcq-question-text">질문 텍스트</h3>
+                    </div>
+                    
+                    <div class="p-6 md:p-8 overflow-y-auto flex-1 space-y-3" id="mcq-options-container">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <div id="mcq-explanation" class="hidden p-6 bg-indigo-50 border-t border-indigo-100 flex-shrink-0">
+                        <div class="font-bold text-indigo-800 mb-1" id="mcq-feedback-title"></div>
+                        <p class="text-sm text-indigo-900/80 leading-relaxed" id="mcq-feedback-desc"></p>
+                    </div>
+
+                    <div class="p-4 md:p-6 border-t border-slate-200 bg-white flex justify-end gap-3 flex-shrink-0">
+                        <button id="btn-mcq-check" class="bg-slate-800 text-white font-bold py-3 px-8 rounded-xl hover:bg-slate-900 transition disabled:opacity-50 disabled:cursor-not-allowed">정답 확인</button>
+                        <button id="btn-mcq-next" class="hidden bg-indigo-600 text-white font-bold py-3 px-8 rounded-xl hover:bg-indigo-700 transition">다음 문제 ➔</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SHORT ANSWER -->
+        <section id="short" class="tab-content hidden w-full h-full p-4 md:p-8 pb-24 md:pb-8 flex-col">
+            <div class="max-w-4xl mx-auto w-full flex flex-col h-full">
+                <div class="mb-4 flex justify-between items-end flex-shrink-0">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-900">단답형 주관식 훈련</h2>
+                        <p class="text-sm text-slate-500 mt-1">개념 설명을 읽고 알맞은 용어를 빈칸에 직접 입력하세요.</p>
+                    </div>
+                    <div class="bg-emerald-100 text-emerald-700 font-bold px-3 py-1 rounded-lg text-sm" id="short-progress">1 / 10</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col min-h-[400px]">
+                    <div class="p-6 md:p-8 bg-slate-50 border-b border-slate-100 flex-1 flex flex-col justify-center overflow-y-auto">
+                        <h3 class="text-lg md:text-xl font-bold text-slate-800 leading-relaxed text-center mb-8" id="short-question-text">질문 텍스트</h3>
+                        
+                        <div class="max-w-md mx-auto w-full relative flex-shrink-0">
+                            <input type="text" id="short-input" class="w-full bg-white border-2 border-slate-300 rounded-xl py-4 px-6 text-lg font-bold text-center text-slate-800 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 outline-none transition" placeholder="정답 입력..." autocomplete="off">
+                            <p class="text-center text-xs text-slate-400 mt-3">* 띄어쓰기를 무시하고 채점합니다. 입력 후 엔터(Enter)키를 눌러주세요.</p>
+                        </div>
+                    </div>
+
+                    <div id="short-explanation" class="hidden p-6 bg-slate-100 border-t border-slate-200 flex-shrink-0">
+                        <p class="text-sm font-bold text-slate-800" id="short-correct-answer">정답: </p>
+                        <p class="text-sm text-slate-600 mt-1" id="short-feedback-desc"></p>
+                    </div>
+
+                    <div class="p-4 md:p-6 border-t border-slate-200 bg-white flex justify-end gap-3 flex-shrink-0">
+                        <button id="btn-short-check" class="bg-emerald-600 text-white font-bold py-3 px-8 rounded-xl hover:bg-emerald-700 transition">제출 및 채점</button>
+                        <button id="btn-short-next" class="hidden bg-slate-800 text-white font-bold py-3 px-8 rounded-xl hover:bg-slate-900 transition">다음 문제 ➔</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ESSAY -->
+        <section id="essay" class="tab-content hidden w-full h-full p-4 md:p-8 pb-24 md:pb-8 flex-col">
+            <div class="max-w-4xl mx-auto w-full flex flex-col h-full">
+                <div class="mb-4 flex-shrink-0">
+                    <h2 class="text-2xl font-black text-slate-900">실전 서술형 모의고사</h2>
+                    <p class="text-sm text-slate-500 mt-1">주어진 주제에 대해 알고 있는 핵심 키워드를 모두 활용해 서술하세요.</p>
+                </div>
+
+                <div class="flex gap-2 overflow-x-auto pb-3 mb-2 flex-shrink-0 hide-scrollbar" id="essay-tabs">
+                    <!-- Essay Tabs injected via JS -->
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden min-h-[400px]">
+                    <div class="p-5 md:p-6 bg-slate-800 text-white flex-shrink-0 overflow-y-auto max-h-32">
+                        <h3 class="text-lg font-bold leading-relaxed" id="essay-question-text">서술형 문제</h3>
+                    </div>
+                    
+                    <div class="flex-1 flex flex-col md:flex-row relative overflow-hidden">
+                        <!-- 입력 영역 -->
+                        <div class="flex-1 p-5 md:p-6 flex flex-col h-full overflow-y-auto" id="essay-write-area">
+                            <textarea id="essay-input" class="w-full h-full min-h-[200px] bg-slate-50 border border-slate-300 rounded-xl p-4 text-base text-slate-800 focus:border-indigo-500 focus:bg-white outline-none transition resize-none leading-relaxed" placeholder="답안을 작성해보세요. 제출 시 핵심 키워드가 포함되었는지 자가 점검합니다..."></textarea>
+                        </div>
+
+                        <!-- 모범답안 영역 (초기 숨김) -->
+                        <div class="hidden md:flex-1 p-5 md:p-6 bg-indigo-50 border-t md:border-t-0 md:border-l border-indigo-100 flex flex-col h-full overflow-y-auto" id="essay-answer-area">
+                            <h4 class="font-bold text-indigo-800 mb-3 flex items-center gap-2 flex-shrink-0">💡 모범 답안 및 핵심 키워드</h4>
+                            <div class="flex flex-wrap gap-2 mb-4 flex-shrink-0" id="essay-keywords"></div>
+                            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line flex-1" id="essay-model-answer"></p>
+                            
+                            <div class="mt-6 pt-4 border-t border-indigo-200 flex-shrink-0">
+                                <p class="text-xs font-bold text-indigo-800 mb-2">스스로 채점해 보세요:</p>
+                                <div class="flex gap-2">
+                                    <button onclick="markEssayWrong()" class="flex-1 bg-white border border-red-200 text-red-600 font-bold py-2 rounded-lg hover:bg-red-50 text-sm transition">내용 부족 (오답노트)</button>
+                                    <button onclick="markEssayCorrect()" class="flex-1 bg-indigo-600 text-white font-bold py-2 rounded-lg hover:bg-indigo-700 text-sm transition">완벽 이해함</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-white border-t border-slate-200 flex justify-end flex-shrink-0" id="essay-action-area">
+                        <button id="btn-essay-submit" class="bg-slate-800 text-white font-bold py-3 px-8 rounded-xl hover:bg-slate-900 transition w-full md:w-auto">모범답안 확인 및 자가채점</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. INCORRECT NOTES -->
+        <section id="note" class="tab-content hidden w-full h-full p-4 md:p-8 pb-24 md:pb-8 overflow-y-auto">
+            <div class="max-w-5xl mx-auto">
+                <div class="mb-8">
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                        <span class="text-red-500">🚨</span> 나의 무한 복습 오답노트
+                    </h2>
+                    <p class="text-slate-500 font-medium mt-1">틀린 문제를 반복해서 풀고 정답을 맞히면 리스트에서 삭제됩니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- 객관식 오답 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[500px]">
+                        <div class="bg-slate-800 px-5 py-3 flex justify-between items-center flex-shrink-0">
+                            <h3 class="font-bold text-white">객관식 오답</h3>
+                            <span class="bg-slate-700 text-white text-xs font-bold px-2 py-1 rounded" id="note-mcq-count">0</span>
+                        </div>
+                        <div class="p-4 flex-1 overflow-y-auto space-y-3 bg-slate-50" id="note-mcq-list">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- 주관식 오답 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[500px]">
+                        <div class="bg-emerald-700 px-5 py-3 flex justify-between items-center flex-shrink-0">
+                            <h3 class="font-bold text-white">단답형 오답</h3>
+                            <span class="bg-emerald-800 text-white text-xs font-bold px-2 py-1 rounded" id="note-short-count">0</span>
+                        </div>
+                        <div class="p-4 flex-1 overflow-y-auto space-y-3 bg-emerald-50/30" id="note-short-list">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- 서술형 오답 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[500px]">
+                        <div class="bg-indigo-700 px-5 py-3 flex justify-between items-center flex-shrink-0">
+                            <h3 class="font-bold text-white">서술형 복습요망</h3>
+                            <span class="bg-indigo-800 text-white text-xs font-bold px-2 py-1 rounded" id="note-essay-count">0</span>
+                        </div>
+                        <div class="p-4 flex-1 overflow-y-auto space-y-3 bg-indigo-50/30" id="note-essay-list">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 모바일 바텀 네비게이션 -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-white border-t border-slate-200 flex justify-between items-center z-30 pb-safe shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+        <button onclick="navigate('home')" class="mobile-nav-btn active flex-1 py-3 flex flex-col items-center gap-1" data-target="home">
+            <span class="text-lg leading-none">📋</span><span class="text-[10px] font-bold mt-0.5">요약</span>
+        </button>
+        <button onclick="navigate('mcq')" class="mobile-nav-btn flex-1 py-3 flex flex-col items-center gap-1" data-target="mcq">
+            <span class="text-lg leading-none">🔄</span><span class="text-[10px] font-bold mt-0.5">객관식</span>
+        </button>
+        <button onclick="navigate('short')" class="mobile-nav-btn flex-1 py-3 flex flex-col items-center gap-1" data-target="short">
+            <span class="text-lg leading-none">✍️</span><span class="text-[10px] font-bold mt-0.5">주관식</span>
+        </button>
+        <button onclick="navigate('essay')" class="mobile-nav-btn flex-1 py-3 flex flex-col items-center gap-1" data-target="essay">
+            <span class="text-lg leading-none">📝</span><span class="text-[10px] font-bold mt-0.5">서술형</span>
+        </button>
+        <button onclick="navigate('note')" class="mobile-nav-btn flex-1 py-3 flex flex-col items-center gap-1" data-target="note">
+            <span class="text-lg leading-none">🚨</span><span class="text-[10px] font-bold mt-0.5">오답</span>
+        </button>
+    </nav>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // --- 1. 역방향 객관식 DB (개념 -> 용어 찾기) ---
+        const mcqDb = [
+            {
+                id: 'm1',
+                q: "영화의 줄거리를 1~3문장 이내로 짧게 요약하며, 마케팅 카피가 아닌 '주인공' 주어와 능동적 행동 동사를 사용하여 메인 플롯을 명확하게 전달해야 하는 기획 문서는?",
+                options: ["트리트먼트", "시놉시스", "로그라인", "스토리보드"],
+                ans: 2,
+                exp: "로그라인(Logline)은 주인공 중심의 행동과 핵심 플롯을 가장 짧게 요약한 한 줄 설명입니다."
+            },
+            {
+                id: 'm2',
+                q: "A4 반 장에서 1장 분량으로 전체 이야기를 요약하며, 3막 구조에 맞춰 주인공의 변화를 '현재형' 시제로 작성하는 기획 문서는?",
+                options: ["시놉시스", "로그라인", "디렉터스 컷", "시나리오"],
+                ans: 0,
+                exp: "시놉시스(Synopsis)는 전체 이야기를 한눈에 파악할 수 있는 요약본이며, 조연보다는 주인공 위주, 현재형 시제가 특징입니다."
+            },
+            {
+                id: 'm3',
+                q: "2000년대 미국 독립영화 진영에서 유행한 영화 조류로, 노아 바움백의 <프란시스 하>처럼 정제되지 않은 대사와 일상성, 심지어 버벅거림까지 수용하는 사조는?",
+                options: ["네오리얼리즘", "멈블코어", "누벨바그", "오토픽션"],
+                ans: 1,
+                exp: "멈블코어(Mumblecore)는 잉여적이고 사실적인 너저분한 대사를 통해 청년 세대의 일상과 사생활을 엿보는 듯한 경험을 선사합니다."
+            },
+            {
+                id: 'm4',
+                q: "작가, 화자, 주인공이 모두 일치하며, 소설과 자서전의 경계에서 단순히 과거를 기록하는 것을 넘어 문학/영화적으로 새로운 자아를 창조하는 목적을 지닌 장르는?",
+                options: ["다이렉트 시네마", "모큐멘터리", "오토픽션", "파운드 푸티지"],
+                ans: 2,
+                exp: "오토픽션(Autofiction)은 세르주 두브로브스키가 처음 고안한 개념으로 자전적 소설을 뜻합니다."
+            },
+            {
+                id: 'm5',
+                q: "극영화(픽션)임에도 실제 사건의 당사자(실존 인물)를 직접 캐스팅하여, 관객에게 다큐멘터리를 보는 듯한 강력한 리얼리티를 부여한 압바스 키아로스타미 감독의 영화는?",
+                options: ["플레이타임", "클로즈업", "트랜짓", "여름날"],
+                ans: 1,
+                exp: "<클로즈업>은 유명 감독을 사칭한 사기 사건의 '실제 범인'을 주연으로 기용하여 다큐와 픽션의 경계를 허문 대표작입니다."
+            },
+            {
+                id: 'm6',
+                q: "노엘 버치는 \"영화적 공간은 카메라 앞 현실의 연장이 아니라, 편집과 프레임으로 새롭게 창조된 추상적 구조다\"라고 말했습니다. 이와 가장 관련이 깊은 영화적 세계관은?",
+                options: ["리얼한 세계", "구축한 세계", "네오리얼리즘", "다이렉트 시네마"],
+                ans: 1,
+                exp: "노엘 버치와 알프레드 히치콕(케이크 한 조각 비유)은 영화가 철저히 감독에 의해 '구축한 세계'라고 보았습니다."
+            },
+            {
+                id: 'm7',
+                q: "대사 대신 침묵과 시청각 장치로 의미를 전달하는 영화 연출 중, 다락방의 무거운 발소리와 시계추 똑딱거림이라는 '사운드'를 통해 트라우마와 단절을 표현한 영화는?",
+                options: ["세 번째 살인", "남쪽", "어바웃 엘리", "섹스 거짓말 그리고 비디오테이프"],
+                ans: 1,
+                exp: "빅토르 에리세 감독의 <남쪽>은 소리(침묵)를 통해 스페인 내전의 상처와 아버지와의 단절감을 묘사했습니다."
+            },
+            {
+                id: 'm8',
+                q: "영화 공간 연출 전략 중, 200만 원 초저예산으로 거제도의 실제 공간을 활용하여 그곳에 쌓인 시간의 흔적을 고스란히 획득한 오정석 감독의 <여름날>이 취한 방식은?",
+                options: ["미술의 극대화", "미장센의 극대화", "세트의 양식화", "로케이션의 극대화"],
+                ans: 3,
+                exp: "<여름날>은 실제 공간의 시간을 활용한 '로케이션의 극대화', <플레이타임>은 도시를 세트로 지은 '미술의 극대화'입니다."
+            },
+            {
+                id: 'm9',
+                q: "조성희 감독의 단편 <남매의 집>에서 위협적인 인물들이 들이닥쳤을 때, 카메라가 인물의 얼굴을 한참 뒤에 보여줍니다. 이러한 '정보의 지연'이 의도한 가장 큰 효과는?",
+                options: ["정보 전달의 효율성 극대화", "서스펜스와 공포의 극대화", "캐릭터 정체성의 명확화", "세트장의 시간적 질감 묘사"],
+                ans: 1,
+                exp: "핵심 정보를 친절하게 보여주지 않고 지연(Delay)시킴으로써, 관객의 공포와 긴장감(서스펜스)을 폭발시키는 연출입니다."
+            },
+            {
+                id: 'm10',
+                q: "오즈 야스지로 감독은 영화에서 계단을 오르는 장면 등 일상적 이동을 과감히 생략하는 인위적 연출을 보였습니다. 그가 통제된 세트 안에서 구축하고자 한 것은 무엇입니까?",
+                options: ["네오리얼리즘적 현실", "고도의 추상적인 일본성(리얼리티)", "헐리우드식 스펙터클", "다큐멘터리적 날것의 기록"],
+                ans: 1,
+                exp: "오즈 야스지로는 철저한 통제와 생략(양식화)을 통해 자신만의 고도로 추상화된 '일본적' 리얼리티를 구축했습니다."
+            },
+            {
+                id: 'm11',
+                q: "영화는 현실의 엄격한 모사가 아니라 '존재론적인 복제'라고 말하며 리얼한 세계를 옹호했던 학자는 누구입니까?",
+                options: ["노엘 버치", "알프레드 히치콕", "앙드레 바쟁", "안드레이 타르코프스키"],
+                ans: 2,
+                exp: "앙드레 바쟁은 영화가 시간과 육체를 보존하려는 심리에서 기원한 존재론적 복제라고 주장했습니다."
+            },
+            {
+                id: 'm12',
+                q: "자크 타티의 영화 <플레이타임>은 도시 전체를 인위적으로 건설하여 무채색과 양식화된 톤을 보여주었습니다. 이는 어떤 공간 연출 전략의 극단적 사례입니까?",
+                options: ["로케이션의 극대화", "미술의 극대화", "자연광의 극대화", "오픈 세트의 조화"],
+                ans: 1,
+                exp: "자크 타티의 <플레이타임>은 세트를 통째로 짓는 '미술의 극대화'의 대표적인 사례입니다."
+            }
+        ];
+
+        // 2. 단답형 주관식 DB (역방향: 설명 -> 용어)
+        const shortDb = [
+            {
+                id: 's1',
+                q: "영화 내러티브의 기본 원형인 '처음(설정) - 중간(대립) - 끝(해결)'의 3막 구조를 최초로 제시한 고대 철학자 아리스토텔레스의 저서 이름은?",
+                ans: ["시학", "<시학>", "아리스토텔레스시학"],
+                exp: "교수님 100% 출제 포인트: 3막 구조의 원형이 담긴 서적은 아리스토텔레스의 <시학>입니다."
+            },
+            {
+                id: 's2',
+                q: "2000년대 미국 독립영화 조류로, 정제되지 않은 너저분한 대사와 일상성, 즉흥성을 포용하는 사조의 명칭은?",
+                ans: ["멈블코어", "먼블코어", "mumblecore"],
+                exp: "교수님 100% 출제 포인트: 너저분한 대사 위주의 사조는 멈블코어입니다. (예: 프란시스 하)"
+            },
+            {
+                id: 's3',
+                q: "다큐멘터리와 픽션의 경계를 허문 압바스 키아로스타미 감독의 대표작으로, 유명 감독을 사칭한 사기 사건의 '실제 범인(실존 인물)'을 주연으로 기용한 영화 제목은?",
+                ans: ["클로즈업", "클로즈 업", "closeup"],
+                exp: "교수님 100% 출제 포인트: 실존 인물을 직접 캐스팅하여 리얼리티를 극대화한 작품은 <클로즈업>입니다."
+            },
+            {
+                id: 's4',
+                q: "영화 전체 줄거리를 한눈에 볼 수 있도록 A4 1장 내외로 요약하며, 주인공 위주로 '현재형' 시제를 사용하는 기획 문서의 명칭은?",
+                ans: ["시놉시스", "synopsis"],
+                exp: "시놉시스는 전체 이야기의 기승전결(3막 구조)과 주인공의 변화가 현재형으로 담겨야 합니다."
+            },
+            {
+                id: 's5',
+                q: "영화 줄거리를 주인공을 주어로 하여 행동 중심의 능동적 동사를 사용해 1~3문장으로 요약하는 기획 문서의 명칭은?",
+                ans: ["로그라인", "logline"],
+                exp: "로그라인은 마케팅 문구가 아니며 영화의 메인 플롯을 직관적으로 보여주는 가장 짧은 요약본입니다."
+            },
+            {
+                id: 's6',
+                q: "앙드레 바쟁은 '영화는 현실의 모사가 아닌 존재론적인 OOO이다'라고 말했습니다. 빈칸에 들어갈 단어는?",
+                ans: ["복제", "복제물"],
+                exp: "바쟁은 영화가 현실을 기계적으로 보존하려는(미라 콤플렉스) 존재론적 복제라고 보았습니다."
+            },
+            {
+                id: 's7',
+                q: "작가, 화자, 주인공이 일치하며 단순히 과거 기록을 넘어 기억의 파편으로 새로운 자아를 창조하는 목적을 지닌 문학/예술 장르는?",
+                ans: ["오토픽션", "autofiction"],
+                exp: "오토픽션은 세르주 두브로브스키가 고안한 자전적 픽션 장르로, 리얼한 세계의 일종입니다."
+            },
+            {
+                id: 's8',
+                q: "알프레드 히치콕은 영화를 인생의 단면이 아니라, 지루한 부분을 잘라내고 재미있는 부분만 남겨놓은 OOO 한 조각에 비유했습니다. 빈칸의 단어는?",
+                ans: ["케이크", "cake"],
+                exp: "히치콕의 '케이크 한 조각' 비유는 영화가 감독에 의해 인위적으로 '구축한 세계'임을 뜻합니다."
+            },
+            {
+                id: 's9',
+                q: "이창동 감독의 영화 <버닝>이 주로 취한 공간 연출 방식으로, 오픈 세트를 활용하며 인물 뒤 배경을 막거나 뚫어놓아 미스터리를 구축하는 방식을 '미술과 로케이션의 OO'라고 합니다. (2글자)",
+                ans: ["조화", "통제"],
+                exp: "<버닝>은 로케이션을 활용하면서도 배경과 엑스트라를 철저히 통제하여 미장센의 조화를 이루었습니다."
+            },
+            {
+                id: 's10',
+                q: "고레에다 히로카즈 감독의 <세 번째 살인>에서 면회실 방탄유리에 변호사와 살인자의 얼굴을 겹치게 하여 인물의 심리와 미스터리를 시각화한 영화적 장치는?",
+                ans: ["미장센", "miseenscene"],
+                exp: "대사(말하기) 대신 화면의 구도와 배치를 활용한 '미장센'으로 의미를 전달한 침묵하기 영화의 사례입니다."
+            },
+            {
+                id: 's11',
+                q: "영화 <섹스 거짓말 그리고 비디오테이프>에서 여자가 컵에 아이스티를 아슬아슬하게 넘칠 듯 따르는 행동을 클로즈업하여 인물 간의 위태로운 긴장감을 묘사했습니다. 이러한 연출 기법을 배우의 OOO 연출이라고 합니다.",
+                ans: ["제스처", "제스쳐", "gesture"],
+                exp: "침묵하기 영화에서 대사 없이 인물의 미세한 '제스처(몸짓)'를 통해 긴장감과 의미를 생성해낸 대표적 사례입니다."
+            },
+            {
+                id: 's12',
+                q: "조성희 감독의 단편 <남매의 집>에서 미지의 인물 얼굴을 바로 보여주지 않고 카메라가 몸체만 비추다가 한참 뒤에 공개하는 방식을 통해 서스펜스를 유도합니다. 이를 'OO의 지연'이라고 합니다.",
+                ans: ["정보", "정보전달"],
+                exp: "공포와 긴장감을 극대화하기 위해 핵심적인 시각 '정보'의 제공을 의도적으로 지연시키는 연출 전략입니다."
+            }
+        ];
+
+        // 3. 서술형 DB
+        const essayDb = [
+            {
+                id: 'e1',
+                tab: "다큐와 픽션의 경계",
+                q: "극영화(픽션)에서 전문 배우가 아닌 '실제 사건의 당사자(실존 인물)'를 캐스팅하는 연출 방식이 영화 미학적으로 어떤 효과를 만들어내는지 구체적인 영화 사례를 들어 서술하시오.",
+                keywords: ["클로즈업", "실존 인물", "당사자", "다큐멘터리", "리얼리티", "진실성", "경계"],
+                ans: "완벽히 허구인 극영화(픽션)의 세계 안에 실제 사건을 겪은 당사자(실존 인물)를 캐스팅함으로써, 영화는 단순한 허구를 넘어 다큐멘터리적인 강력한 리얼리티와 진실성을 획득합니다.\n대표적으로 압바스 키아로스타미 감독의 영화 <클로즈업>은 유명 감독을 사칭한 사기꾼의 재판을 다루면서, 실제 그 범죄를 저지른 사기꾼 본인을 주연으로 직접 기용했습니다. 또한 클린트 이스트우드의 <15시 17분 파리행 열차> 역시 실제 테러를 제압한 청년들을 캐스팅했습니다.\n이러한 방식은 관객으로 하여금 영화 속 이야기가 현실인지 허구인지 그 경계를 모호하게 만들며, 스크린 너머의 세계에 압도적인 사실성을 부여하는 효과를 창출합니다."
+            },
+            {
+                id: 'e2',
+                tab: "기획문서 비교",
+                q: "단편영화 기획 단계에서 작성하는 '로그라인(Logline)'과 '시놉시스(Synopsis)'의 작성 목적과 핵심 작성 규칙(형식적 차이점)을 비교하여 서술하시오.",
+                keywords: ["로그라인", "1~3문장", "주인공 주어", "능동적 동사", "시놉시스", "A4", "현재형 시제", "주인공 위주", "3막 구조"],
+                ans: "로그라인과 시놉시스는 영화의 뼈대를 보여주는 문서이나 그 목적과 분량에 명확한 차이가 있습니다.\n'로그라인'은 영화의 핵심 메인 플롯을 1~3문장 내외로 초압축한 글입니다. 반드시 '주인공'이 주어가 되어야 하며, 수동적인 감정 묘사보다는 '행동 중심의 능동적 동사'를 사용해 이야기를 직관적으로 전달하는 것이 핵심입니다.\n반면 '시놉시스'는 영화 전체의 흐름을 한눈에 파악할 수 있도록 A4 반 장에서 1장 분량으로 작성하는 줄거리 요약본입니다. 조연의 곁가지는 배제하고 철저히 '주인공 위주'로 작성하며, 과거형이 아닌 '현재형 시제'를 사용합니다. 또한 기승전결(3막 구조)에 따른 인물의 변화 과정이 담겨야 하며, 결말부에는 영화가 전하고자 하는 주제 의식을 암시하는 것이 올바른 규칙입니다."
+            },
+            {
+                id: 'e3',
+                tab: "공간 연출 전략",
+                q: "영화의 공간 연출 전략 중 '미술의 극대화'와 '로케이션의 극대화', 그리고 '미술과 로케이션의 조화'에 대해 각 감독의 영화 사례를 들어 서술하시오.",
+                keywords: ["미술의 극대화", "자크 타티", "플레이타임", "로케이션의 극대화", "오정석", "여름날", "이창동", "버닝", "통제"],
+                ans: "영화적 공간을 구축하는 세 가지 접근법은 다음과 같습니다.\n첫째, '미술의 극대화'입니다. 자크 타티 감독의 <플레이타임>은 영화 촬영을 위해 도시 전체를 세트로 건설하여 무채색의 인위적이고 통제된 양식화된 공간을 보여줍니다.\n둘째, '로케이션의 극대화'입니다. 오정석 감독의 <여름날>은 200만 원의 초저예산으로 거제도의 실제 로케이션 공간에 쌓인 시간의 흔적과 질감을 고스란히 획득하여 영화적 공간으로 탈바꿈시켰습니다.\n셋째, '미술과 로케이션의 조화'입니다. 이창동 감독의 <버닝>은 실제 오픈 세트를 활용하면서도, 인물 뒤의 배경을 막거나 뚫어놓고 엑스트라의 유무를 철저히 통제하여 캐릭터의 미스터리와 정체성을 시각적으로 탁월하게 구축해냈습니다."
+            },
+            {
+                id: 'e4',
+                tab: "침묵하기 영화",
+                q: "대사 대신 침묵(다양한 시청각적 장치)을 활용하여 영화적 의미와 긴장감을 전달하는 '침묵하기 영화'의 4가지 연출 방식과 각각의 구체적인 영화 사례를 짝지어 서술하시오.",
+                keywords: ["미장센", "세 번째 살인", "사운드", "남쪽", "제스처", "섹스 거짓말 그리고 비디오테이프", "몽타주", "어바웃 엘리"],
+                ans: "'침묵하기 영화'는 직접적인 대사가 아닌 다음과 같은 4가지 시청각적 장치를 활용하여 풍부한 서브텍스트를 생성합니다.\n1. 미장센: 고레에다 히로카즈의 <세 번째 살인>에서 면회실 방탄유리에 변호사와 살인자의 얼굴을 겹치게 하여 인물의 도덕적 동일시와 미스터리를 시각화합니다.\n2. 사운드: 빅토르 에리세의 <남쪽>에서 다락방의 무거운 발소리와 시계추 똑딱거림으로 스페인 내전의 트라우마와 부녀간의 단절감을 표현합니다.\n3. 제스처: 스티븐 소더버그의 <섹스, 거짓말 그리고 비디오테이프>에서 컵에 아이스티를 아슬아슬하게 넘칠 듯 따르는 인물의 제스처를 통해 위태로운 성적 긴장감을 훌륭하게 묘사합니다.\n4. 몽타주: 아쉬가르 파르하디의 <어바웃 엘리>에서 실종된 엘리의 상황을 하늘에 흩날리는 연을 보여주는 몽타주로 대체하여 미스터리를 극대화합니다."
+            },
+            {
+                id: 'e5',
+                tab: "영화적 세계관 비교",
+                q: "영화 이론에서 '리얼한 세계'와 '구축한 세계'를 지지하는 주요 학자나 감독의 명언을 각각 1가지 이상 인용하고, 두 관점이 영화 공간과 편집을 대하는 태도의 차이점을 서술하시오.",
+                keywords: ["리얼한 세계", "바쟁", "존재론적 복제", "타르코프스키", "사실성", "구축한 세계", "노엘 버치", "추상적 구조", "히치콕", "케이크 한 조각"],
+                ans: "영화 세계관은 크게 두 가지로 나뉩니다.\n'리얼한 세계'를 지지하는 앙드레 바쟁은 \"영화는 현실의 엄격한 모사가 아닌 존재론적 복제다\"라고 하였고, 타르코프스키는 \"사실주의가 아니라 사실성이 중요하다\"고 말했습니다. 이들은 영화가 현실 공간의 시간과 질감을 최대한 투명하고 사실적으로 담아내야 한다고 봅니다.\n반면 '구축한 세계'를 지지하는 노엘 버치는 \"영화적 공간은 카메라 앞 현실 연장이 아니라 편집과 프레임으로 창조된 추상적 구조다\"라고 하였으며, 히치콕은 영화를 현실의 지루한 부분을 잘라낸 \"케이크 한 조각\"에 비유했습니다. 이들은 오즈 야스지로처럼 철저한 세트 통제와 생략, 편집을 통해 감독의 의도대로 공간을 인위적으로 양식화하고 창조하는 것을 영화의 본질로 여깁니다."
+            }
+        ];
+
+        // --- 전역 상태 변수 ---
+        let state = {
+            mcq: { currIdx: 0, isAnswered: false },
+            short: { currIdx: 0, isAnswered: false },
+            essay: { currId: essayDb[0].id },
+            wrongNotes: { mcq: new Set(), short: new Set(), essay: new Set() }
+        };
+
+        // --- 유틸리티 함수 ---
+        const $ = id => document.getElementById(id);
+        
+        function showToast(msg, type = 'success') {
+            const container = $('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? '✅' : type === 'error' ? '🚨' : '💡';
+            toast.innerHTML = `<span>${icon}</span> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // --- ★ 핵심: 완벽한 독립 뷰 라우팅 함수 ★ ---
+        function navigate(tabId) {
+            // 1. 모든 탭 숨기기 (Tailwind hidden 클래스로 완전 분리)
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('flex', 'block', 'active');
+            });
+            
+            // 2. 선택된 탭 표시
+            const target = $(tabId);
+            target.classList.remove('hidden');
+            target.classList.add('active');
+            
+            // Flex 기반 컨테이너 구분 (스크롤 독립성을 위해 내부 flex-col 적용)
+            if (['mcq', 'short', 'essay'].includes(tabId)) {
+                target.classList.add('flex');
+            } else {
+                target.classList.add('block');
+            }
+
+            // 3. 버튼 스타일 업데이트 (데스크탑)
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                if (el.dataset.target === tabId) {
+                    el.classList.add('active', 'bg-indigo-100', 'text-indigo-700', 'border-l-indigo-600');
+                    el.classList.remove('text-slate-600', 'border-transparent');
+                } else {
+                    el.classList.remove('active', 'bg-indigo-100', 'text-indigo-700', 'border-l-indigo-600');
+                    el.classList.add('text-slate-600', 'border-transparent');
+                }
+            });
+
+            // 4. 버튼 스타일 업데이트 (모바일)
+            document.querySelectorAll('.mobile-nav-btn').forEach(el => {
+                if (el.dataset.target === tabId) {
+                    el.classList.add('active', 'text-indigo-600', 'border-t-indigo-600', 'bg-slate-50');
+                    el.classList.remove('text-slate-400', 'border-transparent');
+                } else {
+                    el.classList.remove('active', 'text-indigo-600', 'border-t-indigo-600', 'bg-slate-50');
+                    el.classList.add('text-slate-400', 'border-transparent');
+                }
+            });
+
+            // 5. 각 탭 진입 시 데이터 초기화 로직
+            if (tabId === 'mcq' && !state.mcq.isAnswered && !$('mcq-options-container').innerHTML) renderMcq();
+            if (tabId === 'short' && !state.short.isAnswered && !$('short-input').value) renderShort();
+            if (tabId === 'essay' && !$('essay-tabs').innerHTML) renderEssayTabs();
+            if (tabId === 'note') renderWrongNotes();
+        }
+
+        // --- 1. 역방향 객관식 (Reverse MCQ) 로직 ---
+        function renderMcq() {
+            const data = mcqDb[state.mcq.currIdx];
+            state.mcq.isAnswered = false;
+            
+            $('mcq-progress').textContent = `${state.mcq.currIdx + 1} / ${mcqDb.length}`;
+            $('mcq-question-text').innerHTML = data.q.replace(/\n/g, '<br>');
+            
+            const optContainer = $('mcq-options-container');
+            optContainer.innerHTML = '';
+            
+            data.options.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'mcq-option p-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold flex items-center gap-4';
+                div.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 flex-shrink-0 transition-colors mcq-num">${idx+1}</span>
+                    <span>${opt}</span>
+                `;
+                div.onclick = () => selectMcqOption(idx, div);
+                optContainer.appendChild(div);
+            });
+
+            $('mcq-explanation').classList.add('hidden');
+            $('btn-mcq-check').classList.remove('hidden');
+            $('btn-mcq-next').classList.add('hidden');
+            $('btn-mcq-check').disabled = true;
+            $('btn-mcq-check').dataset.selected = "";
+            $('mcq-options-container').scrollTo(0, 0);
+        }
+
+        function selectMcqOption(idx, el) {
+            if(state.mcq.isAnswered) return;
+            
+            document.querySelectorAll('.mcq-option').forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('.mcq-num').classList.remove('bg-indigo-600', 'text-white');
+            });
+            
+            el.classList.add('selected');
+            el.querySelector('.mcq-num').classList.add('bg-indigo-600', 'text-white');
+            
+            $('btn-mcq-check').disabled = false;
+            $('btn-mcq-check').dataset.selected = idx;
+        }
+
+        $('btn-mcq-check').onclick = () => {
+            const selectedIdx = parseInt($('btn-mcq-check').dataset.selected);
+            if(isNaN(selectedIdx)) return;
+            
+            state.mcq.isAnswered = true;
+            const data = mcqDb[state.mcq.currIdx];
+            const isCorrect = selectedIdx === data.ans;
+            
+            const options = document.querySelectorAll('.mcq-option');
+            options.forEach((opt, idx) => {
+                opt.classList.add('disabled');
+                if(idx === data.ans) {
+                    opt.classList.replace('border-slate-200', 'border-emerald-500');
+                    opt.classList.replace('bg-white', 'bg-emerald-50');
+                    opt.classList.add('correct');
+                    opt.querySelector('.mcq-num').className = 'w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center flex-shrink-0 mcq-num';
+                } else if(idx === selectedIdx && !isCorrect) {
+                    opt.classList.replace('border-slate-200', 'border-red-400');
+                    opt.classList.replace('bg-white', 'bg-red-50');
+                    opt.classList.add('wrong');
+                    opt.querySelector('.mcq-num').className = 'w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center flex-shrink-0 mcq-num';
+                }
+            });
+
+            const expBox = $('mcq-explanation');
+            const title = $('mcq-feedback-title');
+            expBox.classList.remove('hidden');
+            $('mcq-feedback-desc').textContent = data.exp;
+
+            if(isCorrect) {
+                state.wrongNotes.mcq.delete(data.id);
+                expBox.className = 'p-6 bg-emerald-50 border-t border-emerald-100 flex-shrink-0 rounded-b-2xl';
+                title.className = 'font-bold text-emerald-800 mb-1';
+                title.textContent = '✅ 정답입니다!';
+                
+                // 다시풀기로 들어왔을 때를 위한 알림
+                if(window.isRetryingMcq) {
+                    showToast('정답! 오답노트에서 삭제되었습니다.', 'success');
+                    window.isRetryingMcq = false;
+                } else {
+                    showToast('정답!', 'success');
+                }
+            } else {
+                state.wrongNotes.mcq.add(data.id);
+                expBox.className = 'p-6 bg-red-50 border-t border-red-100 flex-shrink-0 rounded-b-2xl';
+                title.className = 'font-bold text-red-800 mb-1';
+                title.textContent = '🚨 오답입니다. 오답노트에 추가됨.';
+                showToast('오답노트에 기록되었습니다.', 'error');
+            }
+
+            $('btn-mcq-check').classList.add('hidden');
+            $('btn-mcq-next').classList.remove('hidden');
+            expBox.scrollIntoView({behavior: 'smooth', block: 'end'});
+        };
+
+        $('btn-mcq-next').onclick = () => {
+            if(state.mcq.currIdx < mcqDb.length - 1) {
+                state.mcq.currIdx++;
+                renderMcq();
+            } else {
+                showToast('객관식 훈련 완료! 오답노트를 확인하세요.', 'warning');
+                navigate('note');
+            }
+        };
+
+
+        // --- 2. 단답형 주관식 (Short Answer) 로직 ---
+        function renderShort() {
+            const data = shortDb[state.short.currIdx];
+            state.short.isAnswered = false;
+            
+            $('short-progress').textContent = `${state.short.currIdx + 1} / ${shortDb.length}`;
+            $('short-question-text').innerHTML = data.q.replace(/\n/g, '<br>');
+            $('short-input').value = '';
+            $('short-input').disabled = false;
+            $('short-input').classList.remove('border-emerald-500', 'border-red-500', 'bg-emerald-50', 'bg-red-50', 'text-emerald-700', 'text-red-700');
+            $('short-input').classList.add('border-slate-300', 'bg-white', 'text-slate-800');
+            $('short-input').focus();
+
+            $('short-explanation').classList.add('hidden');
+            $('btn-short-check').classList.remove('hidden');
+            $('btn-short-next').classList.add('hidden');
+        }
+
+        $('short-input').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') $('btn-short-check').click();
+        });
+
+        $('btn-short-check').onclick = () => {
+            const inputEl = $('short-input');
+            const userAns = inputEl.value.replace(/\s+/g, '').toLowerCase(); // 공백제거 및 소문자 변환하여 채점
+            if(!userAns) {
+                showToast('정답을 입력해주세요.', 'warning');
+                inputEl.focus();
+                return;
+            }
+
+            state.short.isAnswered = true;
+            inputEl.disabled = true;
+            const data = shortDb[state.short.currIdx];
+            
+            // 다중 정답 허용 검사
+            const isCorrect = data.ans.some(a => a.replace(/\s+/g, '').toLowerCase() === userAns);
+
+            const expBox = $('short-explanation');
+            expBox.classList.remove('hidden');
+            $('short-correct-answer').textContent = `정답: ${data.ans[0]}`;
+            $('short-feedback-desc').textContent = data.exp;
+
+            inputEl.classList.remove('border-slate-300', 'bg-white', 'text-slate-800');
+            if(isCorrect) {
+                state.wrongNotes.short.delete(data.id);
+                inputEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+                expBox.className = 'p-6 bg-emerald-50 border-t border-emerald-100 rounded-b-2xl flex-shrink-0';
+                
+                if(window.isRetryingShort) {
+                    showToast('정답! 오답노트에서 삭제되었습니다.', 'success');
+                    window.isRetryingShort = false;
+                } else {
+                    showToast('정답입니다!', 'success');
+                }
+            } else {
+                state.wrongNotes.short.add(data.id);
+                inputEl.classList.add('border-red-500', 'bg-red-50', 'text-red-700');
+                expBox.className = 'p-6 bg-red-50 border-t border-red-100 rounded-b-2xl flex-shrink-0';
+                showToast('오답노트에 추가되었습니다.', 'error');
+            }
+
+            $('btn-short-check').classList.add('hidden');
+            $('btn-short-next').classList.remove('hidden');
+        };
+
+        $('btn-short-next').onclick = () => {
+            if(state.short.currIdx < shortDb.length - 1) {
+                state.short.currIdx++;
+                renderShort();
+            } else {
+                showToast('단답형 훈련 완료! 오답노트를 확인하세요.', 'warning');
+                navigate('note');
+            }
+        };
+
+        // --- 3. 서술형 (Essay) 로직 ---
+        function renderEssayTabs() {
+            const tabContainer = $('essay-tabs');
+            tabContainer.innerHTML = '';
+            
+            essayDb.forEach(data => {
+                const btn = document.createElement('button');
+                btn.className = `px-5 py-2 rounded-full font-bold text-sm whitespace-nowrap transition ${state.essay.currId === data.id ? 'bg-slate-800 text-white' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100'}`;
+                btn.textContent = data.tab;
+                btn.onclick = () => loadEssay(data.id);
+                tabContainer.appendChild(btn);
+            });
+            loadEssay(state.essay.currId);
+        }
+
+        function loadEssay(id) {
+            state.essay.currId = id;
+            const data = essayDb.find(e => e.id === id);
+            
+            // 탭 스타일 업데이트
+            const tabs = $('essay-tabs').children;
+            essayDb.forEach((e, idx) => {
+                if(e.id === id) {
+                    tabs[idx].className = 'px-5 py-2 rounded-full font-bold text-sm whitespace-nowrap transition bg-slate-800 text-white';
+                } else {
+                    tabs[idx].className = 'px-5 py-2 rounded-full font-bold text-sm whitespace-nowrap transition bg-white text-slate-500 border border-slate-200 hover:bg-slate-100';
+                }
+            });
+
+            $('essay-question-text').innerHTML = data.q;
+            $('essay-input').value = '';
+            $('essay-input').readOnly = false;
+            
+            // UI 초기화
+            $('essay-answer-area').classList.add('hidden');
+            $('essay-write-area').classList.remove('hidden');
+            $('btn-essay-submit').classList.remove('hidden');
+        }
+
+        $('btn-essay-submit').onclick = () => {
+            const inputVal = $('essay-input').value.trim();
+            if(inputVal.length < 10) {
+                showToast('최소 10자 이상 답안을 작성해주세요.', 'warning');
+                return;
+            }
+
+            const data = essayDb.find(e => e.id === state.essay.currId);
+            $('essay-input').readOnly = true;
+
+            // 모범 답안 및 키워드 렌더링
+            $('essay-model-answer').textContent = data.ans;
+            
+            const kwContainer = $('essay-keywords');
+            kwContainer.innerHTML = '';
+            
+            const normalizedInput = inputVal.replace(/\s+/g, '').toLowerCase();
+            data.keywords.forEach(kw => {
+                const normKw = kw.replace(/\s+/g, '').toLowerCase();
+                const isIncluded = normalizedInput.includes(normKw);
+                const span = document.createElement('span');
+                span.className = `px-2.5 py-1 text-xs font-bold rounded-md border ${isIncluded ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200 line-through'}`;
+                span.innerHTML = `${kw} ${isIncluded ? '✓' : ''}`;
+                kwContainer.appendChild(span);
+            });
+
+            $('essay-answer-area').classList.remove('hidden');
+            $('btn-essay-submit').classList.add('hidden');
+            
+            // 모바일 스크롤 처리
+            if(window.innerWidth < 768) {
+                $('essay-answer-area').scrollIntoView({behavior: 'smooth'});
+            }
+        };
+
+        function markEssayWrong() {
+            state.wrongNotes.essay.add(state.essay.currId);
+            showToast('서술형 오답노트에 추가했습니다.', 'error');
+            nextEssay();
+        }
+
+        function markEssayCorrect() {
+            state.wrongNotes.essay.delete(state.essay.currId);
+            
+            if(window.isRetryingEssay) {
+                showToast('완벽히 이해했습니다! 오답노트에서 삭제됨.', 'success');
+                window.isRetryingEssay = false;
+            } else {
+                showToast('완벽하게 마스터했습니다!', 'success');
+            }
+            nextEssay();
+        }
+
+        function nextEssay() {
+            const currIdx = essayDb.findIndex(e => e.id === state.essay.currId);
+            if(currIdx < essayDb.length - 1) {
+                loadEssay(essayDb[currIdx + 1].id);
+            } else {
+                showToast('모든 서술형 문항을 완료했습니다.', 'warning');
+                navigate('note');
+            }
+        }
+
+        // --- 5. 무한 복습 오답 노트 로직 ---
+        function renderWrongNotes() {
+            // 카운트 업데이트
+            $('note-mcq-count').textContent = state.wrongNotes.mcq.size;
+            $('note-short-count').textContent = state.wrongNotes.short.size;
+            $('note-essay-count').textContent = state.wrongNotes.essay.size;
+
+            // MCQ 리스트
+            const mcqList = $('note-mcq-list');
+            mcqList.innerHTML = '';
+            if(state.wrongNotes.mcq.size === 0) {
+                mcqList.innerHTML = '<div class="text-slate-400 text-center py-10 font-medium text-sm">오답이 없습니다. 완벽해요!</div>';
+            } else {
+                state.wrongNotes.mcq.forEach(id => {
+                    const q = mcqDb.find(item => item.id === id);
+                    mcqList.innerHTML += `
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <p class="text-sm font-bold text-slate-800 mb-2 line-clamp-2">${q.q}</p>
+                            <p class="text-xs text-emerald-600 font-bold mb-3">정답: ${q.options[q.ans]}</p>
+                            <button onclick="retryMcq('${id}')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2 rounded-lg transition">다시 풀기</button>
+                        </div>
+                    `;
+                });
+            }
+
+            // 주관식 리스트
+            const shortList = $('note-short-list');
+            shortList.innerHTML = '';
+            if(state.wrongNotes.short.size === 0) {
+                shortList.innerHTML = '<div class="text-emerald-600/50 text-center py-10 font-medium text-sm">오답이 없습니다. 완벽해요!</div>';
+            } else {
+                state.wrongNotes.short.forEach(id => {
+                    const q = shortDb.find(item => item.id === id);
+                    shortList.innerHTML += `
+                        <div class="bg-white p-4 rounded-xl border border-emerald-100">
+                            <p class="text-sm font-bold text-slate-800 mb-2 line-clamp-2">${q.q}</p>
+                            <p class="text-xs text-emerald-600 font-bold mb-3">정답: ${q.ans[0]}</p>
+                            <button onclick="retryShort('${id}')" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold py-2 rounded-lg transition border border-emerald-200">다시 풀기</button>
+                        </div>
+                    `;
+                });
+            }
+
+            // 서술형 리스트
+            const essayList = $('note-essay-list');
+            essayList.innerHTML = '';
+            if(state.wrongNotes.essay.size === 0) {
+                essayList.innerHTML = '<div class="text-indigo-400/50 text-center py-10 font-medium text-sm">복습할 항목이 없습니다.</div>';
+            } else {
+                state.wrongNotes.essay.forEach(id => {
+                    const q = essayDb.find(item => item.id === id);
+                    essayList.innerHTML += `
+                        <div class="bg-white p-4 rounded-xl border border-indigo-100">
+                            <span class="text-[10px] font-black text-white bg-indigo-500 px-2 py-0.5 rounded mb-2 inline-block">${q.tab}</span>
+                            <p class="text-sm font-bold text-slate-800 mb-3 line-clamp-2">${q.q}</p>
+                            <button onclick="retryEssay('${id}')" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold py-2 rounded-lg transition border border-indigo-200">다시 작성하기</button>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // 오답노트에서 재시도 라우팅
+        function retryMcq(id) {
+            window.isRetryingMcq = true; // 복습 모드 플래그
+            state.mcq.currIdx = mcqDb.findIndex(item => item.id === id);
+            navigate('mcq');
+            renderMcq();
+        }
+
+        function retryShort(id) {
+            window.isRetryingShort = true;
+            state.short.currIdx = shortDb.findIndex(item => item.id === id);
+            navigate('short');
+            renderShort();
+        }
+
+        function retryEssay(id) {
+            window.isRetryingEssay = true;
+            navigate('essay');
+            loadEssay(id);
+        }
+
+        // 초기화
+        window.onload = () => {
+            renderMcq();
+            renderShort();
+            renderEssayTabs();
+        };
+    </script>
+</body>
+</html>
